@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Sephora - Cosmética Premium</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --text-main: #000000;
+            --text-muted: #666666;
+            --accent: #e50914; /* Sephora red-ish accent */
+            --header-bg: #000000;
+            --header-text: #ffffff;
+            --border-color: #e2e2e2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        header {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .cart-btn {
+            background: none;
+            border: none;
+            color: var(--header-text);
+            font-size: 1rem;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            transition: opacity 0.3s;
+        }
+
+        .cart-btn:hover {
+            opacity: 0.8;
+        }
+
+        .cart-count {
+            background-color: var(--accent);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 50%;
+            padding: 0.1rem 0.4rem;
+            position: absolute;
+            top: -8px;
+            right: -12px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(to right, #111, #333);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        /* Products Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1rem;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-category {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            margin-top: auto;
+        }
+
+        .btn-add {
+            background-color: var(--text-main);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+        }
+
+        .btn-add:hover {
+            background-color: var(--accent);
+        }
+
+        /* Cart Drawer */
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 999;
+        }
+
+        .cart-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: white;
+            z-index: 1000;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .cart-drawer.active {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 1.5rem;
+        }
+
+        .cart-item img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .cart-item-details {
+            flex-grow: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .cart-item-price {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .qty-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .remove-btn {
+            color: var(--accent);
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-left: auto;
+            text-decoration: underline;
+        }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            background: #fafafa;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-checkout:hover {
+            background: var(--accent);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #111;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .empty-cart-msg {
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 2rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <h1>Mini Sephora</h1>
+        </div>
+        <div class="nav-actions">
+            <button class="cart-btn" onclick="toggleCart()">
+                🛒 Mi Bolsa
+                <span class="cart-count" id="cart-count">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h2>Descubre Tu Belleza Única</h2>
+        <p>Los mejores productos de maquillaje y skincare a un clic de distancia.</p>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+        <h2 class="section-title">Novedades y Favoritos</h2>
+        <div class="product-grid" id="product-grid">
+            <!-- Los productos se inyectarán aquí vía JS -->
+            <p style="text-align: center; grid-column: 1/-1;">Cargando productos...</p>
+        </div>
+    </main>
+
+    <!-- Cart Drawer -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3>Tu Compra</h3>
+            <button class="close-cart" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Cart items inyectados aquí -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cart-total-price">$0.00</span>
+            </div>
+            <button class="btn-checkout" onclick="checkout()">Comprar Ahora</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Elemento añadido al carrito</div>
+
+    <script>
+        // State
+        let products = [];
+        let cart = JSON.parse(localStorage.getItem('minisephora_cart')) || [];
+
+        // Element Refs
+        const gridEl = document.getElementById('product-grid');
+        const cartCountEl = document.getElementById('cart-count');
+        const cartItemsEl = document.getElementById('cart-items');
+        const cartTotalEl = document.getElementById('cart-total-price');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const toastEl = document.getElementById('toast');
+
+        // Init App
+        async function init() {
+            updateCartUI();
+            
+            try {
+                // Intentar cargar del backend local (asume puerto 8000)
+                const res = await fetch('http://localhost:8000/api/products');
+                if(!res.ok) throw new Error('API off');
+                products = await res.json();
+            } catch (error) {
+                console.warn("Backend local no disponible, usando fallback data...");
+                // Fallback Mock Data si el usuario aún no corre el app.py
+                products = [
+                    { id: 1, name: "Base Luminous Silk", category: "Maquillaje", price: 64.00, image_url: "https://images.unsplash.com/photo-1599305090598-fe179d501227?w=400&q=80", description: "Base ligera" },
+                    { id: 2, name: "Paleta Velvet Eyes", category: "Maquillaje", price: 54.00, image_url: "https://images.unsplash.com/photo-1512496115851-a408bd0e49ca?w=400&q=80", description: "Sombras neutras" },
+                    { id: 3, name: "Sérum Hidratante Glow", category: "Skincare", price: 35.00, image_url: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&q=80", description: "Hidratación profunda" },
+                    { id: 4, name: "Labial Rouge Classic", category: "Maquillaje", price: 28.00, image_url: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&q=80", description: "Rojo intenso mate" },
+                    { id: 5, name: "Crema Water Essence", category: "Skincare", price: 68.00, image_url: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400&q=80", description: "Crema de agua" },
+                    { id: 6, name: "Perfume Midnight Flower", category: "Fragancias", price: 105.00, image_url: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=400&q=80", description: "Aroma floral intenso" },
+                    { id: 7, name: "Dior Backstage Rosy Glow", category: "Blush", price: 40.00, image_url: "https://images.unsplash.com/photo-1596462502278-27bf85033713?w=400&q=80", description: "Rubor icónico de Dior" },
+                    { id: 8, name: "Rare Beauty Soft Pinch", category: "Blush", price: 23.00, image_url: "https://images.unsplash.com/photo-1515377651087-0b7c7b8971f4?w=400&q=80", description: "Rubor líquido ligero" },
+                    { id: 9, name: "Fenty Cheeks Out Cream", category: "Blush", price: 24.00, image_url: "https://images.unsplash.com/photo-1583241475855-5c14777aab8f?w=400&q=80", description: "Rubor en crema fácil de difuminar" },
+                    { id: 10, name: "Patrick Ta Double-Take", category: "Blush", price: 36.00, image_url: "https://images.unsplash.com/photo-1590156546946-cb5ee35d3dbe?w=400&q=80", description: "Dúo de rubor en crema y polvo" },
+                    { id: 11, name: "YSL Make Me Blush Liquid", category: "Blush", price: 39.00, image_url: "https://images.unsplash.com/photo-1631214499121-6535d46927a4?w=400&q=80", description: "Rubor líquido alta costura" },
+                    { id: 12, name: "Tom Ford Shade & Illuminate", category: "Blush", price: 90.00, image_url: "https://images.unsplash.com/photo-1596462502278-27bf85033713?w=400&q=80", description: "Rubor lujoso y luminoso" },
+                    { id: 13, name: "One/Size Cheek Clapper", category: "Blush", price: 38.00, image_url: "https://images.unsplash.com/photo-1512496115851-a408bd0e49ca?w=400&q=80", description: "Trío de rubores" },
+                    { id: 14, name: "Chanel Joues Contraste", category: "Blush", price: 47.00, image_url: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&q=80", description: "Rubor en polvo clásico" },
+                    { id: 15, name: "Too Faced Cloud Crush", category: "Blush", price: 29.00, image_url: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&q=80", description: "Rubor difuminador aterciopelado" },
+                    { id: 16, name: "NARS Radiant Creamy Concealer", category: "Maquillaje", price: 32.00, image_url: "https://images.unsplash.com/photo-1571781926291-c477eb3aba06?w=400&q=80", description: "Corrector cremoso de cobertura media a total." },
+                    { id: 17, name: "Charlotte Tilbury Flawless Filter", category: "Maquillaje", price: 49.00, image_url: "https://images.unsplash.com/photo-1590156546946-cb5ee35d3dbe?w=400&q=80", description: "Filtro perfeccionador e iluminador." },
+                    { id: 18, name: "Laura Mercier Translucent Powder", category: "Maquillaje", price: 43.00, image_url: "https://images.unsplash.com/photo-1627384113743-6bd5a479fffd?w=400&q=80", description: "Polvo suelto fijador translúcido." },
+                    { id: 19, name: "Laneige Lip Sleeping Mask", category: "Skincare", price: 24.00, image_url: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&q=80", description: "Mascarilla nocturna intensiva para labios." },
+                    { id: 20, name: "Olaplex No. 7 Bonding Oil", category: "Cuidado Capilar", price: 30.00, image_url: "https://images.unsplash.com/photo-1608280628286-639aedaee13f?w=400&q=80", description: "Aceite capilar reparador altamente concentrado." },
+                    { id: 21, name: "MAC Lipstick Ruby Woo", category: "Maquillaje", price: 23.00, image_url: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&q=80", description: "El clásico labial rojo mate retro de MAC." },
+                    { id: 22, name: "Anastasia Brow Wiz", category: "Maquillaje", price: 25.00, image_url: "https://images.unsplash.com/photo-1620916297397-a4a5402a3c6c?w=400&q=80", description: "Lápiz de cejas retráctil ultrafino." },
+                    { id: 23, name: "Tarte Shape Tape Contour", category: "Maquillaje", price: 31.00, image_url: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400&q=80", description: "Corrector de cobertura total y acabado mate." },
+                    { id: 24, name: "Paula's Choice 2% BHA Liquid", category: "Skincare", price: 34.00, image_url: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&q=80", description: "Exfoliante líquido con ácido salicílico (BHA)." },
+                    { id: 25, name: "Natasha Denona Glam Palette", category: "Maquillaje", price: 69.00, image_url: "https://images.unsplash.com/photo-1512496115851-a408bd0e49ca?w=400&q=80", description: "Paleta de sombras de tonos glamurosos." },
+                    { id: 26, name: "Huda Beauty Easy Bake Powder", category: "Maquillaje", price: 38.00, image_url: "https://images.unsplash.com/photo-1596462502278-27bf85033713?w=400&q=80", description: "Polvo fijador suelto fácil de aplicar." },
+                    { id: 27, name: "Rare Beauty Positive Light", category: "Maquillaje", price: 25.00, image_url: "https://images.unsplash.com/photo-1616683693504-3ea7e9ad6ece?w=400&q=80", description: "Iluminador líquido y sedoso." },
+                    { id: 28, name: "Milk Makeup Hydro Grip Primer", category: "Maquillaje", price: 38.00, image_url: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&q=80", description: "Prebase hidratante duradera." },
+                    { id: 29, name: "Glossier Cloud Paint", category: "Blush", price: 20.00, image_url: "https://images.unsplash.com/photo-1583241475855-5c14777aab8f?w=400&q=80", description: "Rubor en crema/gel sin costuras." },
+                    { id: 30, name: "KVD Beauty Tattoo Liner", category: "Maquillaje", price: 25.00, image_url: "https://images.unsplash.com/photo-1599305090598-fe179d501227?w=400&q=80", description: "Delineador líquido a prueba de agua." }
+                ];
+            }
+
+            renderProducts();
+        }
+
+        // Render Product Grid
+        function renderProducts() {
+            gridEl.innerHTML = products.map(p => `
+                <div class="product-card">
+                    <img src="${p.image_url}" alt="${p.name}" class="product-image" loading="lazy">
+                    <div class="product-info">
+                        <span class="product-category">${p.category}</span>
+                        <h3 class="product-title">${p.name}</h3>
+                        <p class="product-price">$${p.price.toFixed(2)}</p>
+                        <button class="btn-add" onclick="addToCart(${p.id})">Añadir a la bolsa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Cart Actions
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            saveCart();
+            showToast(`¡${product.name} añadido!`);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+        }
+
+        function updateQuantity(productId, delta) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    saveCart();
+                }
+            }
+        }
+
+        // Update UI & Storage
+        function saveCart() {
+            localStorage.setItem('minisephora_cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            // Update counter
+            const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCountEl.textContent = totalQty;
+
+            // Update cart drawer items
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = '<p class="empty-cart-msg">Tu bolsa está vacía.</p>';
+            } else {
+                cartItemsEl.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <img src="${item.image_url}" alt="${item.name}">
+                        <div class="cart-item-details">
+                            <h4 class="cart-item-title">${item.name}</h4>
+                            <p class="cart-item-price">$${item.price.toFixed(2)} c/u</p>
+                            <div class="cart-item-actions">
+                                <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                                <button class="remove-btn" onclick="removeFromCart(${item.id})">Quitar</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Update Total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotalEl.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Drawer Toggle
+        function toggleCart() {
+            cartDrawer.classList.toggle('active');
+            cartOverlay.classList.toggle('active');
+            if (cartDrawer.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Toast
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add('show');
+            setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // Checkout Placeholder
+        async function checkout() {
+            if (cart.length === 0) {
+                alert("Tu bolsa está vacía. Añade productos primero.");
+                return;
+            }
+
+            const confirmPurchase = confirm("¿Deseas finalizar la compra?");
+            if (!confirmPurchase) return;
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Try to send to API
+            try {
+                const orderData = {
+                    customer_name: "Cliente Web",
+                    customer_email: "cliente@web.com",
+                    total_price: total,
+                    items: cart.map(c => ({ product_id: c.id, quantity: c.quantity }))
+                };
+
+                const res = await fetch('http://localhost:8000/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+
+                if(res.ok) {
+                    alert("¡Gracias por tu compra! Tu pedido ha sido procesado exitosamente (guardado en la base de datos).");
+                } else {
+                    alert("Compra simulada en navegador completa. (Backend no detectado).");
+                }
+            } catch(e) {
+                alert("Compra simulada completa. (Backend local no activo).");
+            }
+
+            // Clear cart
+            cart = [];
+            saveCart();
+            toggleCart();
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
